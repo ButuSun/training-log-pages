@@ -65,6 +65,50 @@
           "technicalNote": "上次 40 kg 做了 3 组，RPE 8.5。这次沿用同一台器械；如果需要后仰借力，就降一档。"
         }
       ]
+    },
+    {
+      "date": "2026-12-01",
+      "planId": "2026-12-01-B-v1",
+      "version": 1,
+      "generatedAt": "2026-12-01T02:00:00Z",
+      "type": "B",
+      "status": "training",
+      "headline": "B组减量训练｜优先恢复大腿后侧",
+      "summary": "周六训练后大腿后侧出现延迟性酸胀，周日、周一原定休息。今天结合恢复情况及工作、备考压力，建议维持重量、减少组数，目标 RPE 7–8。先做10次徒手髋关节屈伸，再用空杠热身。若酸痛基本消失且动作正常，可恢复原计划13组；轻微酸胀且热身后减轻，执行下方10组；若酸痛明显、动作受限或刺痛，取消硬拉，必要时取消分腿蹲，只练上肢。重量以动作稳定、无痛为前提，不强行完成。",
+      "items": [
+        {
+          "id": "2026-12-01-B-v1-deadlift",
+          "name": "硬拉",
+          "suggestedWeight": 30,
+          "reps": 6,
+          "sets": 2,
+          "technicalNote": "先热身确认大腿后侧恢复程度；如仍明显不适则取消。原计划3组。"
+        },
+        {
+          "id": "2026-12-01-B-v1-press",
+          "name": "实力举",
+          "suggestedWeight": 25,
+          "reps": 8,
+          "sets": 3,
+          "technicalNote": "保持躯干稳定，原计划4组。"
+        },
+        {
+          "id": "2026-12-01-B-v1-split-squat",
+          "name": "分腿蹲",
+          "suggestedWeight": 5,
+          "reps": 8,
+          "sets": 2,
+          "technicalNote": "每侧8次，保持稳定；若大腿后侧明显不适则取消。原计划3组。"
+        },
+        {
+          "id": "2026-12-01-B-v1-pulldown",
+          "name": "高位下拉",
+          "suggestedWeight": 40,
+          "reps": 8,
+          "sets": 3,
+          "technicalNote": "沿用原计划，避免后仰借力。"
+        }
+      ]
     }
   ]
 }
