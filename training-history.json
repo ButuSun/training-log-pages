@@ -562,6 +562,84 @@
           "note": ""
         }
       ]
+    },
+    {
+      "date": "2026-12-02",
+      "note": "",
+      "exercises": [
+        {
+          "name": "哑铃二头弯举",
+          "weight": 8,
+          "reps": 12,
+          "sets": 1,
+          "rpe": 8,
+          "note": "左右交替；单手重量，每侧12次；热身单手6kg，次数未记录"
+        },
+        {
+          "name": "哑铃二头弯举",
+          "weight": 8,
+          "reps": 12,
+          "sets": 1,
+          "rpe": 9,
+          "note": "双侧同时；单手重量，每侧12次"
+        },
+        {
+          "name": "哑铃二头弯举",
+          "weight": 6,
+          "reps": 12,
+          "sets": 1,
+          "rpe": 8,
+          "note": "双侧同时；单手重量，每侧12次"
+        },
+        {
+          "name": "绳索下压",
+          "weight": 7.5,
+          "reps": 10,
+          "sets": 1,
+          "rpe": null,
+          "note": "右侧上臂后侧有抽筋感，左侧无明显感觉"
+        },
+        {
+          "name": "绳索下压",
+          "weight": 5,
+          "reps": 10,
+          "sets": 1,
+          "rpe": null,
+          "note": "减重后不适明显缓解"
+        },
+        {
+          "name": "绳索下压",
+          "weight": 5,
+          "reps": 12,
+          "sets": 1,
+          "rpe": 6,
+          "note": ""
+        },
+        {
+          "name": "面拉",
+          "weight": 12.5,
+          "reps": 10,
+          "sets": 1,
+          "rpe": 6,
+          "note": ""
+        },
+        {
+          "name": "面拉",
+          "weight": 12.5,
+          "reps": 12,
+          "sets": 1,
+          "rpe": 6,
+          "note": ""
+        },
+        {
+          "name": "面拉",
+          "weight": 12.5,
+          "reps": 12,
+          "sets": 1,
+          "rpe": 6,
+          "note": ""
+        }
+      ]
     }
   ]
 }
