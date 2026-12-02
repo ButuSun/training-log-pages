@@ -303,7 +303,7 @@ header small,.wheel-label,#home-count,#home-save-state,.entry-meta{font-variant-
 </section>
 </div>
 <section class="plan" id="plan-page" hidden>
-<div class="line"><h2>训练计划</h2><select id="plan" aria-label="查看计划" style="width:auto"><option value="A">A 计划</option><option value="B">B 计划</option></select></div>
+<div class="line"><h2>训练计划</h2><select id="plan" aria-label="查看计划" style="width:auto"><option value="A">A 计划</option><option value="B">B 计划</option><option value="C">C 手臂专项</option></select></div>
 <div id="plan-list" class="plan-list"></div>
 </section>
 <section id="exercise-page" aria-labelledby="exercise-title" hidden>
@@ -352,7 +352,7 @@ header small,.wheel-label,#home-count,#home-save-state,.entry-meta{font-variant-
 <div id="sheet-grip" aria-hidden="true"><i></i></div>
 <div class="line"><h2 id="entry-title">记录动作</h2><button id="fold-entry" type="button" autofocus>收起</button></div>
 <div class="home-picker" id="pick-movement">
-  <div class="line"><strong>选择动作</strong><select id="quick-plan" aria-label="快捷动作计划"><option value="A">A 计划</option><option value="B">B 计划</option></select></div>
+  <div class="line"><strong>选择动作</strong><select id="quick-plan" aria-label="快捷动作计划"><option value="A">A 计划</option><option value="B">B 计划</option><option value="C">C 手臂专项</option></select></div>
   <div id="quick-moves"></div>
   <button type="button" id="other-move" aria-haspopup="dialog">更多动作或自定义</button>
 </div>
@@ -382,7 +382,7 @@ header small,.wheel-label,#home-count,#home-save-state,.entry-meta{font-variant-
 </dialog>
 <dialog class="sheet" id="plan-sheet" aria-labelledby="sheet-title">
 <div class="line"><h2 id="sheet-title"></h2><button type="button" id="close-plan">关闭</button></div>
-<label style="margin-top:10px">计划<select id="sheet-type" style="width:auto"><option>A</option><option>B</option></select></label>
+<label style="margin-top:10px">计划<select id="sheet-type" style="width:auto"><option>A</option><option>B</option><option value="C">C 手臂专项</option></select></label>
 <div id="sheet-list" class="plan-list"></div>
 <form id="custom-form">
 <label>自定义动作<input id="custom-movement" required maxlength="60" placeholder="输入动作名称"></label>
@@ -394,7 +394,8 @@ header small,.wheel-label,#home-count,#home-save-state,.entry-meta{font-variant-
 const $ = id => document.getElementById(id);
 const plans = {
   A: [['深蹲','3 × 8',47.5,8,3],['卧推','3 × 8',42.5,8,3],['杠铃划船','3 × 10',30,10,3],['山羊挺身','2 × 12 · 自重',0,12,2]],
-  B: [['硬拉','3 × 6–8',null,6,3],['实力举','4 × 8',null,8,4],['分腿蹲','3 × 每侧 8–10',null,8,3],['高位下拉','3 × 8–10',null,8,3]]
+  B: [['硬拉','3 × 6–8',null,6,3],['实力举','4 × 8',null,8,4],['分腿蹲','3 × 每侧 8–10',null,8,3],['高位下拉','3 × 8–10',null,8,3]],
+  C: [['哑铃二头弯举','3 × 10–12 · 单手8kg，后两组6kg',8,12,3],['绳索下压','3 × 12 · RPE 6–7',5,12,3]]
 };
 const days = ['日','一','二','三','四','五','六'];
 const key = 'strength-log-v2';
@@ -1000,7 +1001,14 @@ function planItems(type, onPick, showHistory = false) {
     const icon = text('span','');
     icon.className = 'illustration';
     icon.setAttribute('aria-hidden','true');
-    icon.style.backgroundPosition = (index*100/3) + '% ' + (type === 'A' ? 0 : 100) + '%';
+    if (type === 'C') {
+      icon.style.backgroundImage = 'none';
+      icon.style.display = 'grid';
+      icon.style.placeItems = 'center';
+      icon.textContent = '💪';
+    } else {
+      icon.style.backgroundPosition = (index*100/3) + '% ' + (type === 'A' ? 0 : 100) + '%';
+    }
     const label = text('span',name);
     label.append(text('small','计划 ' + scheme));
     if (showHistory) {
