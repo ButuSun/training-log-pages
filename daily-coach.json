@@ -197,6 +197,50 @@
           "technicalNote": "先做自重。伸髋到躯干与腿成一直线即可；大腿后侧仍不舒服就跳过。"
         }
       ]
+    },
+    {
+      "date": "2026-12-05",
+      "planId": "2026-12-05-A-v1",
+      "version": 1,
+      "generatedAt": "2026-12-05T00:14:45.556Z",
+      "type": "A",
+      "status": "training",
+      "headline": "若今天按原安排练力量，备选 A 组",
+      "summary": "本周已记录周二的 B 组和周三的辅助训练，周四、周五的 A 组建议尚无对应实绩。如果这两天已练过 A 组，就跳过这份建议；如果还没练，且今天原定练力量，可沿用下列重量。周日照原安排游泳，今天不用为了凑次数补课。复习时间紧时，按实际完成的组数收工。",
+      "items": [
+        {
+          "id": "2026-12-05-A-v1-squat",
+          "name": "深蹲",
+          "suggestedWeight": 40,
+          "reps": 8,
+          "sets": 3,
+          "technicalNote": "从徒手蹲热身。上次 50 kg 末次出现腰部代偿，今天回到做过的 40 kg；起身时一旦需要靠腰顶，就结束该组。"
+        },
+        {
+          "id": "2026-12-05-A-v1-bench",
+          "name": "卧推",
+          "suggestedWeight": 40,
+          "reps": 8,
+          "sets": 3,
+          "technicalNote": "沿用上次做过两组的 40 kg，先记第一组 RPE。若推起时右上臂仍不舒服，跳过卧推。"
+        },
+        {
+          "id": "2026-12-05-A-v1-row",
+          "name": "杠铃划船",
+          "suggestedWeight": 30,
+          "reps": 10,
+          "sets": 3,
+          "technicalNote": "上次 35 kg 时重心后移。先用 30 kg，脚掌踩稳，保持躯干角度再拉杠。"
+        },
+        {
+          "id": "2026-12-05-A-v1-extension",
+          "name": "山羊挺身",
+          "suggestedWeight": 0,
+          "reps": 12,
+          "sets": 2,
+          "technicalNote": "先做自重。伸髋到躯干与腿成一直线即可；大腿后侧仍不舒服就跳过。"
+        }
+      ]
     }
   ]
 }
