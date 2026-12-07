@@ -252,6 +252,58 @@
       "headline": "周日轻松游泳，力量训练留到下次",
       "summary": "今天按原安排游泳，用能从容换气的节奏游，复习时间紧就少游几个来回。今天不用补力量课。\n\n本周已记录两次训练：周二练了 B 组，实力举 25 kg 做了 3 组，每组 8 次，记录的 RPE 为 9；周三练了辅助动作。按已记录的轮次，下次原定力量日接 A 组。",
       "items": []
+    },
+    {
+      "date": "2026-12-07",
+      "planId": "2026-12-07-A-v1",
+      "version": 1,
+      "generatedAt": "2026-12-07T00:24:27.106Z",
+      "type": "A",
+      "status": "training",
+      "headline": "若今天按原安排练力量，备选 A 组",
+      "summary": "上周记录了 12 月 1 日的 B 组和 2 日的辅助训练。若今天按原安排练力量，且之后还没练过 A 组，就从 A 开始。本周三次力量可按 A、B、A 轮换，周三、周日照常游泳。复习紧时优先完成深蹲和卧推，不用补上周的量。\n\n上次深蹲 50 kg 最后一次腰部代偿，划船 35 kg 时重心后移，今天分别回到 40 kg 和 30 kg。卧推 50 kg 只做了一组，未记 RPE，先用有 RPE 8 记录的 40 kg，再降重做两组。",
+      "items": [
+        {
+          "id": "2026-12-07-A-v1-squat",
+          "name": "深蹲",
+          "suggestedWeight": 40,
+          "reps": 8,
+          "sets": 3,
+          "technicalNote": "起身时让胸和髋一起上升，腰开始代偿就停组。"
+        },
+        {
+          "id": "2026-12-07-A-v1-bench",
+          "name": "卧推",
+          "suggestedWeight": 40,
+          "reps": 8,
+          "sets": 1,
+          "technicalNote": "肩胛贴稳，记下首组 RPE。右上臂若有不适就停。"
+        },
+        {
+          "id": "2026-12-07-A-v1-backoff",
+          "name": "卧推",
+          "suggestedWeight": 36,
+          "reps": 8,
+          "sets": 2,
+          "technicalNote": "首组若用 40 kg，降约 10% 至 36 kg，按可配重量向下取整。"
+        },
+        {
+          "id": "2026-12-07-A-v1-row",
+          "name": "杠铃划船",
+          "suggestedWeight": 30,
+          "reps": 10,
+          "sets": 3,
+          "technicalNote": "全脚掌踩稳，保持俯身角度，避免后仰借力。"
+        },
+        {
+          "id": "2026-12-07-A-v1-extension",
+          "name": "山羊挺身",
+          "suggestedWeight": 0,
+          "reps": 12,
+          "sets": 2,
+          "technicalNote": "自重伸髋，身体成直线就停。"
+        }
+      ]
     }
   ]
 }
