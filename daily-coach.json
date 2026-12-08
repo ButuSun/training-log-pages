@@ -304,6 +304,58 @@
           "technicalNote": "自重伸髋，身体成直线就停。"
         }
       ]
+    },
+    {
+      "date": "2026-12-08",
+      "planId": "2026-12-08-A-v1",
+      "version": 1,
+      "generatedAt": "2026-12-08T00:07:22.616Z",
+      "type": "A",
+      "status": "training",
+      "headline": "若今天按原安排练力量，备选 A 组",
+      "summary": "若今天按原安排练力量，且上次 B 组之后还没练 A，就用这份备选。上周记录了 12 月 1 日的 B 组和 2 日的辅助训练，昨天的 A 组还没有对应记录。若昨天已练，今天就休息。明天按原计划游泳。\n\n上次深蹲 50 kg 末次靠腰发力，划船 35 kg 时重心后移。先用 11 月 17 日做完三组的 40 kg 和 30 kg 找稳动作。卧推 40 kg 做过两组 8 次，RPE 8，50 kg 顶组没记 RPE。今天先记首组感受，再降约一成。复习时间紧，做完深蹲和卧推就可以收工。",
+      "items": [
+        {
+          "id": "2026-12-08-A-v1-squat",
+          "name": "深蹲",
+          "suggestedWeight": 40,
+          "reps": 8,
+          "sets": 3,
+          "technicalNote": "起身时让胸和髋一起上升，腰开始代偿就停组。"
+        },
+        {
+          "id": "2026-12-08-A-v1-bench",
+          "name": "卧推",
+          "suggestedWeight": 40,
+          "reps": 8,
+          "sets": 1,
+          "technicalNote": "肩胛贴稳，记下首组 RPE。右上臂若有不适就停。"
+        },
+        {
+          "id": "2026-12-08-A-v1-backoff",
+          "name": "卧推",
+          "suggestedWeight": 36,
+          "reps": 8,
+          "sets": 2,
+          "technicalNote": "首组若用 40 kg，降约 10% 至 36 kg，按可配重量向下取整。"
+        },
+        {
+          "id": "2026-12-08-A-v1-row",
+          "name": "杠铃划船",
+          "suggestedWeight": 30,
+          "reps": 10,
+          "sets": 3,
+          "technicalNote": "全脚掌踩稳，保持俯身角度，避免后仰借力。"
+        },
+        {
+          "id": "2026-12-08-A-v1-extension",
+          "name": "山羊挺身",
+          "suggestedWeight": 0,
+          "reps": 12,
+          "sets": 2,
+          "technicalNote": "自重伸髋，身体成直线就停。"
+        }
+      ]
     }
   ]
 }
