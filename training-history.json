@@ -640,6 +640,60 @@
           "note": ""
         }
       ]
+    },
+    {
+      "date": "2026-12-08",
+      "note": "",
+      "exercises": [
+        {
+          "name": "实力举",
+          "weight": 15,
+          "reps": 8,
+          "sets": 1,
+          "rpe": null,
+          "note": ""
+        },
+        {
+          "name": "实力举",
+          "weight": 20,
+          "reps": 8,
+          "sets": 2,
+          "rpe": 8.5,
+          "note": ""
+        },
+        {
+          "name": "硬拉",
+          "weight": 20,
+          "reps": 8,
+          "sets": 1,
+          "rpe": null,
+          "note": "热身"
+        },
+        {
+          "name": "硬拉",
+          "weight": 25,
+          "reps": 8,
+          "sets": 3,
+          "rpe": null,
+          "note": "因为健身房没有更重的杠铃，大腿后侧没什么太明显的感觉。\n如果把哑铃贴近大腿感觉强点"
+        },
+        {
+          "name": "分腿蹲",
+          "weight": 5,
+          "reps": 8,
+          "sets": 2,
+          "rpe": 9,
+          "note": "实际上6kg，单手"
+        },
+        {
+          "name": "高位下拉",
+          "weight": 35,
+          "reps": 8,
+          "sets": 2,
+          "rpe": null,
+          "note": ""
+        }
+      ]
     }
   ]
 }
