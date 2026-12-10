@@ -694,6 +694,52 @@
           "note": ""
         }
       ]
+    },
+    {
+      "date": "2026-12-10",
+      "note": "",
+      "exercises": [
+        {
+          "name": "卧推",
+          "weight": 40,
+          "reps": 8,
+          "sets": 2,
+          "rpe": null,
+          "note": "握窄一点；"
+        },
+        {
+          "name": "卧推",
+          "weight": 50,
+          "reps": 8,
+          "sets": 1,
+          "rpe": 8,
+          "note": "起杠身体挤在中间，稳定住，身体不要乱晃；\n身体给初速度"
+        },
+        {
+          "name": "卧推",
+          "weight": 45,
+          "reps": 8,
+          "sets": 3,
+          "rpe": null,
+          "note": "尽量往下，练三头，要不外侧力量不够"
+        },
+        {
+          "name": "卧推",
+          "weight": 50,
+          "reps": 3,
+          "sets": 1,
+          "rpe": null,
+          "note": ""
+        },
+        {
+          "name": "卧推",
+          "weight": 60,
+          "reps": 3,
+          "sets": 1,
+          "rpe": 10,
+          "note": ""
+        }
+      ]
     }
   ]
 }
