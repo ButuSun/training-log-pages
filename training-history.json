@@ -738,6 +738,38 @@
           "sets": 1,
           "rpe": 10,
           "note": ""
+        },
+        {
+          "name": "深蹲",
+          "weight": 40,
+          "reps": 8,
+          "sets": 1,
+          "rpe": null,
+          "note": "扛骨头上面，\n手搭在上面，\n看前面两三米，不要低头。"
+        },
+        {
+          "name": "深蹲",
+          "weight": 50,
+          "reps": 5,
+          "sets": 1,
+          "rpe": null,
+          "note": "屁股不要先起来"
+        },
+        {
+          "name": "深蹲",
+          "weight": 50,
+          "reps": 8,
+          "sets": 3,
+          "rpe": null,
+          "note": "幅度不够，可以加倒蹬类动作\n手肘往前推一点\n往下沉肋骨的感觉"
+        },
+        {
+          "name": "硬拉",
+          "weight": 40,
+          "reps": 5,
+          "sets": 3,
+          "rpe": null,
+          "note": "重心把控好。要往前点\n找臀位置"
         }
       ]
     }
