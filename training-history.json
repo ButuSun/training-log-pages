@@ -784,6 +784,70 @@
           "sets": 3,
           "rpe": null,
           "note": "感觉学会了。能感受到发力，确实应该落地"
+        },
+        {
+          "name": "实力举",
+          "weight": 30,
+          "reps": 8,
+          "sets": 1,
+          "rpe": 9,
+          "note": "前侧肩膀感觉挺明显的，不知道弯腿幅度对不对"
+        },
+        {
+          "name": "实力举",
+          "weight": 25,
+          "reps": 8,
+          "sets": 2,
+          "rpe": null,
+          "note": ""
+        },
+        {
+          "name": "山羊挺身",
+          "weight": 0,
+          "reps": 12,
+          "sets": 2,
+          "rpe": null,
+          "note": ""
+        },
+        {
+          "name": "高位下拉",
+          "weight": 40,
+          "reps": 8,
+          "sets": 1,
+          "rpe": null,
+          "note": ""
+        },
+        {
+          "name": "高位下拉",
+          "weight": 45,
+          "reps": 8,
+          "sets": 2,
+          "rpe": null,
+          "note": ""
+        },
+        {
+          "name": "哑铃二头弯举",
+          "weight": 7.5,
+          "reps": 8,
+          "sets": 1,
+          "rpe": null,
+          "note": ""
+        },
+        {
+          "name": "哑铃二头弯举",
+          "weight": 5,
+          "reps": 8,
+          "sets": 1,
+          "rpe": null,
+          "note": ""
+        },
+        {
+          "name": "哑铃二头弯举",
+          "weight": 7.5,
+          "reps": 12,
+          "sets": 1,
+          "rpe": null,
+          "note": ""
         }
       ]
     }
