@@ -570,6 +570,50 @@
       "headline": "昨天已完成 A 组，今天建议恢复",
       "summary": "昨天完成了本周第一次力量训练。深蹲 50 kg 做了 3 组，每组 8 次。卧推先用 40 kg 做了 8 次，再用 45 kg 做了两组 8 次。杠铃划船最重两组是 35 kg × 8 次，RPE 8。\n\n今天建议休息，把时间留给复习，久坐后想活动就散散步。下一次原定力量日接 B 组。上次实力举 30 kg × 8 次达到 RPE 9，屈膝幅度也还拿不准，下次先和教练核对动作再考虑加重。",
       "items": []
+    },
+    {
+      "date": "2026-12-18",
+      "planId": "2026-12-18-B-v1",
+      "version": 1,
+      "generatedAt": "2026-12-18T00:37:19.405Z",
+      "type": "B",
+      "status": "training",
+      "headline": "若今天按原安排练力量，备选轻量 B 组",
+      "summary": "本周已记录周三的 A 组，下一轮接 B。明天考试，若今天原本休息就照常休息；若原定练力量，可用下面做过的重量缩短训练，时间紧就按实际完成的组数收工。\n\n上次硬拉 40 kg 做了三组 8 次，今天用 25 kg 练落地后重新起拉。实力举 30 kg × 8 次达到 RPE 9，屈膝幅度仍拿不准，今天用 15 kg 找稳站姿。分腿蹲上次单手 6 kg、RPE 9，这次用 5 kg，每侧一组即可。",
+      "items": [
+        {
+          "id": "2026-12-18-B-v1-deadlift",
+          "name": "硬拉",
+          "suggestedWeight": 25,
+          "reps": 6,
+          "sets": 2,
+          "technicalNote": "杠贴近腿，每次落地站稳再起拉。"
+        },
+        {
+          "id": "2026-12-18-B-v1-press",
+          "name": "实力举",
+          "suggestedWeight": 15,
+          "reps": 8,
+          "sets": 2,
+          "technicalNote": "站稳收腹，保持膝部稳定，避免后仰借力。"
+        },
+        {
+          "id": "2026-12-18-B-v1-split-squat",
+          "name": "分腿蹲",
+          "suggestedWeight": 5,
+          "reps": 8,
+          "sets": 1,
+          "technicalNote": "单手持重，每侧 8 次，前脚踩稳再起身。"
+        },
+        {
+          "id": "2026-12-18-B-v1-pulldown",
+          "name": "高位下拉",
+          "suggestedWeight": 35,
+          "reps": 8,
+          "sets": 2,
+          "technicalNote": "躯干保持稳定，肘向下拉，慢慢还原。"
+        }
+      ]
     }
   ]
 }
