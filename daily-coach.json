@@ -680,6 +680,50 @@
           "technicalNote": "肘向下拉，躯干保持稳定，缓慢还原。"
         }
       ]
+    },
+    {
+      "date": "2026-12-22",
+      "version": 1,
+      "planId": "2026-12-22-B-v1",
+      "generatedAt": "2026-12-22T00:52:56.325Z",
+      "type": "B",
+      "status": "training",
+      "headline": "若今天按原安排练力量，备选 B 组",
+      "summary": "最近一次有记录的力量训练是 12 月 16 日的 A 组。若今天按原安排练力量，且那以后还没练过 B，就用下面这套。若昨天已经练了 B，今天留给恢复，下个原定力量日接 A。原定休息就照常休息，明天仍按周三游泳安排。\n\n硬拉上次用 40 kg 完成 3 组 8 次，这次每组做 6 次，每次落地后重新起拉。实力举上次 30 kg × 8 次达到 RPE 9，对屈膝幅度也没把握，今天用 15 kg 练稳推举。分腿蹲上次备注单手 6 kg、RPE 9，今天降到单手 5 kg。",
+      "items": [
+        {
+          "id": "2026-12-22-B-v1-deadlift",
+          "name": "硬拉",
+          "suggestedWeight": 40,
+          "reps": 6,
+          "sets": 3,
+          "technicalNote": "杠贴近腿，每次落地后收紧躯干再起拉。"
+        },
+        {
+          "id": "2026-12-22-B-v1-press",
+          "name": "实力举",
+          "suggestedWeight": 15,
+          "reps": 8,
+          "sets": 4,
+          "technicalNote": "膝部保持稳定，向上推时避免后仰借力。"
+        },
+        {
+          "id": "2026-12-22-B-v1-split-squat",
+          "name": "分腿蹲",
+          "suggestedWeight": 5,
+          "reps": 8,
+          "sets": 2,
+          "technicalNote": "单手持 5 kg，每侧 8 次，前脚踩稳。"
+        },
+        {
+          "id": "2026-12-22-B-v1-pulldown",
+          "name": "高位下拉",
+          "suggestedWeight": 40,
+          "reps": 8,
+          "sets": 3,
+          "technicalNote": "肘向下拉，躯干保持稳定，缓慢还原。"
+        }
+      ]
     }
   ]
 }
