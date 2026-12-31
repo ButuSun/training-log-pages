@@ -988,6 +988,50 @@
       "headline": "力量训练休息日",
       "summary": "今天按原排期休息。本周尚无新增力量训练记录，最近一次有记录的是 12 月 16 日的 A 组。下一次原定力量日按实际完成的顺序接续：若上次实际练的是 A，就接 B；若之后已经练过 B，就接 A。",
       "items": []
+    },
+    {
+      "date": "2026-12-31",
+      "version": 1,
+      "planId": "2026-12-31-B-v1",
+      "generatedAt": "2026-12-31T00:10:03.513Z",
+      "type": "B",
+      "status": "training",
+      "headline": "若今天按原安排练力量，备选 B 组",
+      "summary": "若今天按原安排练力量，且最近一次实际练的是 A，可接这套 B 组。最近一次有记录的是 12 月 16 日的 A 组，本周尚无新增力量记录。若之后已经练过 B，下个原定力量日接 A。原定休息就照常休息，不用凑次数。\n\n先轻重量热身，工作组每项两组。硬拉上次 40 kg 完成三组 8 次，这次每组做 6 次，练稳落地后重新起拉。实力举的 30 kg 顶组为 RPE 9，屈膝幅度还拿不准，先用练过的 15 kg。分腿蹲上次备注单手 6 kg、RPE 9，这次用单手 5 kg。高位下拉用上次做过的 40 kg，控制还原。",
+      "items": [
+        {
+          "id": "2026-12-31-B-v1-deadlift",
+          "name": "硬拉",
+          "suggestedWeight": 40,
+          "reps": 6,
+          "sets": 2,
+          "technicalNote": "杠贴近腿，每次落地后收紧再起拉。"
+        },
+        {
+          "id": "2026-12-31-B-v1-press",
+          "name": "实力举",
+          "suggestedWeight": 15,
+          "reps": 8,
+          "sets": 2,
+          "technicalNote": "按教练示范推起，躯干保持稳定。"
+        },
+        {
+          "id": "2026-12-31-B-v1-split-squat",
+          "name": "分腿蹲",
+          "suggestedWeight": 5,
+          "reps": 8,
+          "sets": 2,
+          "technicalNote": "单手持 5 kg，每侧 8 次，前脚踩稳。"
+        },
+        {
+          "id": "2026-12-31-B-v1-pulldown",
+          "name": "高位下拉",
+          "suggestedWeight": 40,
+          "reps": 8,
+          "sets": 2,
+          "technicalNote": "肘向下拉，慢慢还原。"
+        }
+      ]
     }
   ]
 }
