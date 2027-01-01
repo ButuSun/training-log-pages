@@ -286,6 +286,9 @@ header small,.wheel-label,#home-count,#home-save-state,.entry-meta{font-variant-
 
 
 .app-brand{min-width:0}
+
+#app-pull-status{position:fixed;z-index:10001;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:9px 16px;border-radius:999px;background:#222;color:#fff;font-size:13px;white-space:nowrap;box-shadow:0 3px 12px #0002;pointer-events:none}
+#app-version-label[role=button]{cursor:pointer}
 #app-version-label:not([hidden]){display:block;font-size:11px;line-height:1.3;color:#777;font-weight:400;margin-top:3px;white-space:nowrap}
 #app-login-dialog{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;overflow:auto;padding:24px;background:#f3f3f3;color:#151515}
 #app-login-form{width:min(100%,400px);padding:30px 22px;border:1px solid #e5e5e5;border-radius:20px;background:#fff}
@@ -300,6 +303,7 @@ header small,.wheel-label,#home-count,#home-save-state,.entry-meta{font-variant-
 #app-login-error:not(:empty){color:#9b3030;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="./coach.css">
+<div id="app-pull-status" hidden role="status" aria-live="polite"></div>
 <main>
 <header>
 <div class="app-brand"><h1>力量训练</h1><small id="app-version-label" hidden></small></div>
@@ -1937,10 +1941,71 @@ if (cloudPassword) {
   setCloudStatus('pending','云端记录将在联网后同步。');
 }
 if(appVersion){
-  $('app-version-label').textContent='App v'+appVersion+' · UI 2';
+  $('app-version-label').textContent='App v'+appVersion+' · UI 3';
   $('app-version-label').hidden=false;
   if(!cloudPassword)showAppLogin();
 }
+
+function setupAppPullRefresh(){
+  if(!appVersion)return;
+  const hint=$('app-pull-status');
+  const label=$('app-version-label');
+  let start=null, gestureReady=false, reloading=false, hintTimer=null;
+  function available(){
+    const loginVisible=!$('app-login-dialog').hidden;
+    return (loginVisible || !$('checkin-page').hidden) &&
+      (window.scrollY||0)<=2 && !document.querySelector('dialog[open]');
+  }
+  function indicate(message){
+    clearTimeout(hintTimer);
+    hint.textContent=message;
+    hint.hidden=!message;
+  }
+  function briefly(message){
+    indicate(message);
+    hintTimer=setTimeout(()=>indicate(''),1600);
+  }
+  function refresh(){
+    if(reloading||!available())return;
+    if(cloudBusy||$('save').disabled){briefly('正在同步，稍后再刷新');return;}
+    if(!$('app-login-dialog').hidden && $('app-login-password').value){briefly('请先完成当前登录');return;}
+    if(!persistEditorDraft()){briefly('草稿未保存，请稍后重试');return;}
+    reloading=true;
+    indicate('正在加载最新版…');
+    const url=new URL(location.href);
+    url.searchParams.set('_pageRefresh',String(Date.now()));
+    location.replace(url.toString());
+  }
+  label.setAttribute('role','button');
+  label.setAttribute('tabindex','0');
+  label.setAttribute('aria-label','当前版本，点击刷新网页');
+  label.title='点击刷新网页';
+  label.addEventListener('click',refresh);
+  label.addEventListener('keydown',event=>{
+    if(event.key==='Enter'||event.key===' '){event.preventDefault();refresh();}
+  });
+  window.addEventListener('touchstart',event=>{
+    start=null;gestureReady=false;
+    if(reloading||!available()||event.touches.length!==1||
+       event.target.closest?.('input, textarea, select, [contenteditable], .form-actions'))return;
+    const t=event.touches[0];start={x:t.clientX,y:t.clientY};
+  },{passive:true});
+  window.addEventListener('touchmove',event=>{
+    if(!start||event.touches.length!==1)return;
+    const t=event.touches[0],dy=t.clientY-start.y,dx=Math.abs(t.clientX-start.x);
+    if(!available()||dx>Math.max(24,dy*.6)||dy<0){start=null;gestureReady=false;indicate('');return;}
+    gestureReady=dy>=85;
+    indicate(dy>26?(gestureReady?'松手刷新':'下拉刷新'):'');
+  },{passive:true});
+  window.addEventListener('touchend',()=>{
+    const shouldRefresh=!!start&&gestureReady;
+    start=null;gestureReady=false;
+    if(shouldRefresh)refresh();else if(!reloading)indicate('');
+  },{passive:true});
+  window.addEventListener('touchcancel',()=>{start=null;gestureReady=false;if(!reloading)indicate('');},{passive:true});
+}
+
+setupAppPullRefresh();
 refreshPublicRecords();
 </script>
 </html>
