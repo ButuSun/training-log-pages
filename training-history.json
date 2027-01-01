@@ -904,6 +904,90 @@
           "note": ""
         }
       ]
+    },
+    {
+      "date": "2026-12-27",
+      "note": "",
+      "exercises": [
+        {
+          "name": "深蹲",
+          "weight": 60,
+          "reps": 8,
+          "sets": 3,
+          "rpe": null,
+          "note": "蹲完感觉很爽啊\n感觉起来的时候，腿不自觉的有点抖"
+        },
+        {
+          "name": "卧推",
+          "weight": 60,
+          "reps": 8,
+          "sets": 1,
+          "rpe": 9,
+          "note": ""
+        },
+        {
+          "name": "卧推",
+          "weight": 50,
+          "reps": 8,
+          "sets": 3,
+          "rpe": null,
+          "note": ""
+        },
+        {
+          "name": "杠铃划船",
+          "weight": 30,
+          "reps": 10,
+          "sets": 3,
+          "rpe": null,
+          "note": ""
+        },
+        {
+          "name": "山羊挺身",
+          "weight": 0,
+          "reps": 12,
+          "sets": 1,
+          "rpe": null,
+          "note": ""
+        },
+        {
+          "name": "山羊挺身",
+          "weight": 0,
+          "reps": 15,
+          "sets": 2,
+          "rpe": null,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "date": "2026-12-31",
+      "note": "",
+      "exercises": [
+        {
+          "name": "实力举",
+          "weight": 20,
+          "reps": 8,
+          "sets": 2,
+          "rpe": null,
+          "note": ""
+        },
+        {
+          "name": "实力举",
+          "weight": 30,
+          "reps": 8,
+          "sets": 1,
+          "rpe": null,
+          "note": ""
+        },
+        {
+          "name": "硬拉",
+          "weight": 40,
+          "reps": 8,
+          "sets": 3,
+          "rpe": null,
+          "note": ""
+        }
+      ]
     }
   ]
 }
