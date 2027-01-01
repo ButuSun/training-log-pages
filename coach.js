@@ -13,7 +13,7 @@ async function fetchCoach() {
   const request = ++coachRequest;
   const date = today;
   try {
-    const res = await fetch('./daily-coach.json', {cache:'no-store',signal:AbortSignal.timeout(15000)});
+    const res = await (typeof requestWithTimeout==='function' ? requestWithTimeout('./daily-coach.json',{cache:'no-store'},15000) : fetch('./daily-coach.json',{cache:'no-store'}));
     if (!res.ok) throw Error('计划暂不可用');
     const data = await res.json();
     const plan = data.plans.filter(p => p.date === date).at(-1);
@@ -89,7 +89,7 @@ function showReceipt(date) {
   if (!cell || !hasTraining(sessions[date])) return;
   const message = date.slice(5)+' 训练签到成功';
   $('calendar-draft-status').textContent = message;
-  const feedback = () => { if (!localEdits[date]) $('calendar-draft-status').textContent = message; };
+  const feedback = () => { if (!localEdits[date] && hasTraining(sessions[date])) $('calendar-draft-status').textContent = message; };
   if (motionPreference.matches) { feedback(); return; }
   cell.animate([{transform:'translateY(-14px) scale(.45)',opacity:0},{transform:'translateY(2px) scale(1.35)',offset:.65},{transform:'translateY(-2px) scale(.95)',offset:.85},{transform:'scale(1)'}],{duration:520}).finished.then(feedback,feedback);
 }
