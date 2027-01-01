@@ -287,7 +287,10 @@ header small,.wheel-label,#home-count,#home-save-state,.entry-meta{font-variant-
 
 .app-brand{min-width:0}
 #app-version-label:not([hidden]){display:block;font-size:11px;line-height:1.3;color:#777;font-weight:400;margin-top:3px;white-space:nowrap}
-#app-login-dialog{width:min(calc(100% - 32px),400px);margin:auto;border-radius:20px;padding:22px;background:#fff}
+#app-login-dialog{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;overflow:auto;padding:24px;background:#f3f3f3;color:#151515}
+#app-login-form{width:min(100%,400px);padding:30px 22px;border:1px solid #e5e5e5;border-radius:20px;background:#fff}
+#app-login-form .login-brand{font-size:13px;letter-spacing:.12em;color:#777;margin-bottom:16px}
+#app-login-form h2{font-size:28px;margin-bottom:8px}
 #app-login-dialog h2{font-size:20px;letter-spacing:-.02em}
 #app-login-dialog p{margin:9px 0 15px;color:#666;font-size:14px;line-height:1.6}
 #app-login-dialog label{display:block;margin:6px 0;font-size:13px;color:#555}
@@ -382,8 +385,9 @@ header small,.wheel-label,#home-count,#home-save-state,.entry-meta{font-variant-
 <button id="coach-start" class="dark" hidden>开始今天训练</button>
 </section>
 </main>
-<dialog id="app-login-dialog" class="sheet" aria-labelledby="app-login-title">
+<section id="app-login-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="app-login-title">
 <form id="app-login-form">
+<p class="login-brand">力量训练 · TRAINING LOG</p>
 <h2 id="app-login-title">连接云端</h2>
 <p>首次验证后在此 App 保持登录，训练保存后自动同步。</p>
 <label for="app-login-password">云端访问密码</label>
@@ -391,7 +395,7 @@ header small,.wheel-label,#home-count,#home-save-state,.entry-meta{font-variant-
 <p id="app-login-error" role="status"></p>
 <div class="form-actions"><button type="button" id="app-login-cancel">暂不连接</button><button type="submit" class="dark" id="app-login-submit">连接云端</button></div>
 </form>
-</dialog>
+</section>
 <dialog id="sync-dialog" class="sheet" aria-labelledby="sync-title" aria-describedby="sync-detail">
 <div class="line"><h2 id="sync-title">云端同步</h2><button type="button" id="close-sync" autofocus>关闭</button></div>
 <p id="sync-detail" class="muted" role="status">连接云端后，可同步保存的训练记录。</p>
@@ -441,7 +445,7 @@ header small,.wheel-label,#home-count,#home-save-state,.entry-meta{font-variant-
 <button type="submit" class="dark">使用这个动作</button>
 </form>
 </dialog>
-<script src="./coach.js"></script>
+<script src="./coach.js?rev=2"></script>
 <script>
 const $ = id => document.getElementById(id);
 const plans = {
@@ -457,7 +461,7 @@ const legacyQueueKey = 'strength-log-github-pending';
 const workerApi = 'https://butusun-training-api.sunburgerbo.workers.dev';
 const workerPasswordKey = 'strength-log-cloud-password-session';
 const persistentPasswordKey = 'strength-log-cloud-password';
-const appLoginConfirmedKey = 'strength-log-app-login-confirmed-v1';
+const appLoginConfirmedKey = 'strength-log-app-login-confirmed-v2';
 const appVersionQuery=new URLSearchParams(location.search).get('appVersion')||'';
 const appVersion=/^\d+\.\d+\.\d+$/.test(appVersionQuery)?appVersionQuery:'';
 let cloudPassword = '';
@@ -529,15 +533,16 @@ function exerciseRow({name,weight,reps,sets,rpe,note}) {
   return row;
 }
 function hasTraining(record) {
-  return Boolean(record?.exercises.length || (record?.type === 'recovery' && record.note));
+  return Boolean(record?.exercises?.length || (record?.type === 'recovery' && record.note));
 }
 function renderCalendar() {
   renderHomeState();
   const [year, number] = month.split('-').map(Number);
   $('month').textContent = year + ' 年 ' + number + ' 月';
   $('this-month').hidden = month === today.slice(0,7);
-  if (!$('checkin-page').hidden && Object.keys(localEdits).length) {
-    $('calendar-draft-status').textContent = Object.keys(localEdits).sort().at(-1)+' 本机已保存 · 待同步';
+  if (!$('checkin-page').hidden) {
+    if(Object.keys(localEdits).length) $('calendar-draft-status').textContent = Object.keys(localEdits).sort().at(-1)+' 本机已保存 · 待同步';
+    else if($('calendar-draft-status').textContent.includes('待同步') || $('calendar-draft-status').textContent.includes('训练签到成功') && !hasTraining(sessions[calendarDate])) $('calendar-draft-status').textContent='';
   }
   const count = Object.values(sessions).filter(record =>
     !Object.hasOwn(localEdits,record.date) && record.date.startsWith(month + '-') && hasTraining(record)
@@ -554,7 +559,7 @@ function renderCalendar() {
   for (let day = 1; day <= total; day++) {
     const iso = month + '-' + String(day).padStart(2,'0');
     const pending = Object.hasOwn(localEdits,iso);
-    const marker = pending ? '·' : hasTraining(sessions[iso]) ? '✓' : '';
+    const marker = hasTraining(sessions[iso]) ? (pending ? '·' : '✓') : '';
     const swimDay = iso === '2026-11-26';
     const button = text('button',String(day));
     button.dataset.date = iso;
@@ -563,7 +568,7 @@ function renderCalendar() {
     if (marker) button.classList.add(pending ? 'pending-day' : 'done');
     if (iso === calendarDate) button.setAttribute('data-selected','');
     if (iso === today) button.setAttribute('aria-current','date');
-    button.setAttribute('aria-label',iso + (swimDay ? ' 游泳日' : '') + (pending ? ' 本机已保存，待同步' : marker ? ' 已打卡' : ''));
+    button.setAttribute('aria-label',iso + (swimDay ? ' 游泳日' : '') + (marker ? (pending ? ' 本机已保存，待同步' : ' 已打卡') : ''));
     const mark = text('span',marker);
     mark.className = 'mark';
     if (swimDay) {
@@ -753,7 +758,7 @@ function renderHomeState() {
   let state = '';
   if (hasChanges || movement) state = '未保存';
   else if (Object.hasOwn(localEdits,selected)) state = '本机已保存 · 待同步';
-  else if (sessions[selected]) state = '已保存';
+  else if (hasTraining(sessions[selected]) || sessions[selected]?.note) state = '已保存';
   $('home-save-state').textContent = state;
   if (!$('save').disabled) $('save').textContent = movement ? '继续填写后保存' : '保存当天训练';
 }
@@ -970,8 +975,9 @@ function renderDraft() {
         draft.splice(index,1);
         if (editing === index) resetForm();
         else if (editing > index) editing--;
-        hasChanges = true;
+        hasChanges = Boolean(draft.length || sessions[selected]?.exercises?.length || $('note').value.trim() || sessions[selected]?.note || activeCoach);
         renderDraft();
+        persistEditorDraft();
       },'删除'+item.name+'第'+(position+1)+'条记录');
       remove.className = 'remove';
       actions.append(edit,remove);
@@ -1365,7 +1371,7 @@ function renderDaySummary() {
   $('day-note').hidden = !record?.note;
   $('day-empty').hidden = Boolean(exercises.length || record?.note);
   $('edit-date').hidden = calendarDate > today;
-  $('edit-date').textContent = record ? '编辑训练' : '记录训练';
+  $('edit-date').textContent = (exercises.length || record?.note) ? '编辑训练' : '记录训练';
 }
 function renderWideDay(){
   const panel=$('wide-day-panel');
@@ -1381,7 +1387,7 @@ function renderWideDay(){
   $('wide-day-empty').hidden=Boolean(exercises.length||record?.note);
   $('wide-day-empty').textContent=shown?'当天暂无记录':'选择日期查看当天训练';
   $('wide-day-edit').hidden=!shown||calendarDate>today;
-  $('wide-day-edit').textContent=record?'编辑训练':'记录训练';
+  $('wide-day-edit').textContent=(exercises.length || record?.note)?'编辑训练':'记录训练';
 }
 $('wide-day-edit').onclick=()=>{
   if($('save').disabled||!calendarDate||calendarDate>today||!choose(calendarDate))return;
@@ -1518,12 +1524,18 @@ $('save').onclick = async () => {
     renderHomeState();
   }
 };
+async function requestWithTimeout(url,options,ms){
+  const controller=typeof AbortController==='function'?new AbortController():null;
+  const timer=controller?setTimeout(()=>controller.abort(),ms):null;
+  try { return await fetch(url,controller?{...options,signal:controller.signal}:options); }
+  finally { if(timer!==null)clearTimeout(timer); }
+}
 async function cloudRequest(path,options={}) {
-  const response = await fetch(workerApi+path,{
+  const response = await requestWithTimeout(workerApi+path,{
     ...options,
     headers:{'Authorization':'Bearer '+cloudPassword,...(options.body?{'Content-Type':'application/json'}:{}),...(options.headers||{})},
-    cache:'no-store',signal:AbortSignal.timeout(20000)
-  });
+    cache:'no-store'
+  },20000);
   const payload=await response.json().catch(()=>({}));
   if(!response.ok) {
     const error = new Error(payload.error||'HTTP '+response.status);
@@ -1621,21 +1633,27 @@ async function connectCloud(suppliedPassword){
   }catch(e){
     cloudPassword=previousPassword;
     setCloudStatus('failed','云端连接失败：'+e.message);
-    if(appVersion&&$('app-login-dialog').open)$('app-login-error').textContent=e.message;
+    if(appVersion&&!$('app-login-dialog').hidden)$('app-login-error').textContent=e.message;
     return false;
   }
 }
 function showAppLogin(){
   const dialog=$('app-login-dialog');
-  if(!appVersion||dialog.open)return;
+  if(!appVersion||!dialog.hidden)return;
+  if($('sync-dialog').open)$('sync-dialog').close();
   $('app-login-error').textContent='';
   $('app-login-password').value='';
-  dialog.showModal();
+  dialog.hidden=false;
+  document.querySelector('main').inert=true;
   $('app-login-password').focus();
 }
 const appLoginDialog=$('app-login-dialog');
-$('app-login-cancel').onclick=()=>{ $('app-login-password').value=''; appLoginDialog.close(); };
-appLoginDialog.addEventListener('close',()=>{ $('app-login-password').value=''; });
+function closeAppLogin(){
+  $('app-login-password').value='';
+  appLoginDialog.hidden=true;
+  document.querySelector('main').inert=false;
+}
+$('app-login-cancel').onclick=closeAppLogin;
 $('app-login-form').onsubmit=async(event)=>{
   event.preventDefault();
   const input=$('app-login-password'), submit=$('app-login-submit');
@@ -1643,7 +1661,7 @@ $('app-login-form').onsubmit=async(event)=>{
   submit.disabled=true; $('app-login-cancel').disabled=true; input.disabled=true;
   $('app-login-error').textContent='正在验证…';
   try{
-    if(await connectCloud(input.value)){ input.value=''; $('app-login-error').textContent=''; appLoginDialog.close(); }
+    if(await connectCloud(input.value)){ input.value=''; $('app-login-error').textContent=''; closeAppLogin(); }
     else if($('app-login-error').textContent==='正在验证…') $('app-login-error').textContent='未连接，请重试。';
   }finally{submit.disabled=false; $('app-login-cancel').disabled=false; input.disabled=false;}
 };
@@ -1674,7 +1692,7 @@ async function refreshPublicRecords() {
   refreshing = true;
   lastRefresh = Date.now();
   try {
-    const response = await fetch('./training-history.json',{cache:'no-cache',signal:AbortSignal.timeout(15000)});
+    const response = await requestWithTimeout('./training-history.json',{cache:'no-cache'},15000);
     if (!response.ok) throw Error('训练记录加载失败');
     const data = await response.json();
     if (!Array.isArray(data.sessions)) throw Error('训练记录格式错误');
@@ -1919,7 +1937,7 @@ if (cloudPassword) {
   setCloudStatus('pending','云端记录将在联网后同步。');
 }
 if(appVersion){
-  $('app-version-label').textContent='App v'+appVersion;
+  $('app-version-label').textContent='App v'+appVersion+' · UI 2';
   $('app-version-label').hidden=false;
   if(!cloudPassword)showAppLogin();
 }
