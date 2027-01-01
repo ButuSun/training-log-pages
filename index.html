@@ -261,6 +261,29 @@ header small,.wheel-label,#home-count,#home-save-state,.entry-meta{font-variant-
 @media(max-width:420px){.exercise-metrics{gap:6px}.exercise-metric{padding:10px 8px}.exercise-panel{padding:12px}.exercise-history-row{align-items:flex-start;flex-direction:column;gap:2px}.exercise-history-row small{text-align:left}}
 @media(prefers-reduced-motion:reduce){.exercise-history-row{transition:none}}
 
+
+/* Two-pane calendar for a near-square, unfolded handset or compact tablet. */
+#wide-day-panel{display:none}
+@media (min-width:740px) and (max-width:1100px) and (min-aspect-ratio:4/5){
+  .layout:has(#checkin-page:not([hidden])){display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:14px;align-items:start}
+  .layout:has(#checkin-page:not([hidden])) #coach-banner{grid-column:1/-1;margin-bottom:0}
+  .layout:has(#checkin-page:not([hidden])) #checkin-page{padding:18px;min-width:0}
+  #wide-day-panel:not([hidden]){display:block;width:100%;min-width:0;padding:18px;background:var(--surface);border:1px solid var(--edge);border-radius:20px}
+  #wide-day-panel .line{align-items:flex-start;gap:8px}
+  #wide-day-panel h2{font-size:18px}
+  #wide-day-date{display:block;font-size:13px;margin:4px 0 12px;color:#666}
+  #wide-day-panel ul{list-style:none;margin:0;padding:0}
+  #wide-day-panel li{padding:10px 0;border-top:1px solid #eee;overflow-wrap:anywhere}
+  #wide-day-note{margin-top:10px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+  #wide-day-empty{padding:22px 10px;background:var(--canvas);border-radius:12px;text-align:center;font-size:14px;color:#666}
+  #wide-day-edit{width:100%;min-height:44px;margin-top:12px}
+  #calendar-plan{min-height:36px;padding:4px 8px;font-size:13px}
+  .calendar-toolbar{gap:6px;flex-wrap:wrap}
+  .month-actions button{min-width:34px;padding:3px 6px}
+  .calendar button{height:47px;font-size:16px}
+  .calendar{gap:4px 2px}
+}
+
 </style>
 <link rel="stylesheet" href="./coach.css">
 <main>
@@ -289,6 +312,14 @@ header small,.wheel-label,#home-count,#home-save-state,.entry-meta{font-variant-
 </div>
 <p id="calendar-draft-status" class="muted" role="status"></p>
 </section>
+<aside id="wide-day-panel" aria-labelledby="wide-day-title" hidden>
+  <div class="line"><h2 id="wide-day-title">当天训练</h2></div>
+  <small id="wide-day-date"></small>
+  <ul id="wide-day-exercises"></ul>
+  <p id="wide-day-note" class="muted" hidden></p>
+  <p id="wide-day-empty" hidden>选择日期查看当天训练</p>
+  <button type="button" class="dark" id="wide-day-edit" hidden>记录训练</button>
+</aside>
 <section id="log-page" class="editor" aria-label="记录训练" hidden>
 <div class="line page-heading"><div class="home-list-heading"><h2>记录当天</h2><span id="home-count"></span></div><span id="home-save-state" role="status"></span></div>
 <div id="training-editor">
@@ -497,7 +528,8 @@ function renderCalendar() {
     const swimDay = iso === '2026-11-26';
     const button = text('button',String(day));
     button.dataset.date = iso;
-    button.setAttribute('aria-haspopup','dialog');
+    if (wideDayMedia.matches) button.setAttribute('aria-controls','wide-day-panel');
+    else button.setAttribute('aria-haspopup','dialog');
     if (marker) button.classList.add(pending ? 'pending-day' : 'done');
     if (iso === calendarDate) button.setAttribute('data-selected','');
     if (iso === today) button.setAttribute('aria-current','date');
@@ -516,6 +548,7 @@ function renderCalendar() {
   }
   if (!$('coach-page').hidden) renderCoach();
   if (daySheet.open) renderDaySummary();
+  renderWideDay();
   if (!$('plan-page').hidden) renderPlan();
 }
 let wheelDraftTimer;
@@ -524,6 +557,7 @@ function scheduleWheelDraft() {
   wheelDraftTimer = setTimeout(persistEditorDraft,180);
 }
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+const wideDayMedia = matchMedia('(min-width:740px) and (max-width:1100px) and (min-aspect-ratio:4/5)');
 function createWheel(id, values, format = String) {
   const wheel = $(id);
   const rowHeight = 40;
@@ -1303,10 +1337,32 @@ function renderDaySummary() {
   $('edit-date').hidden = calendarDate > today;
   $('edit-date').textContent = record ? '编辑训练' : '记录训练';
 }
+function renderWideDay(){
+  const panel=$('wide-day-panel');
+  panel.hidden=!wideDayMedia.matches || $('checkin-page').hidden;
+  if(panel.hidden)return;
+  const shown=calendarDate && calendarDate.startsWith(month+'-');
+  const record=shown?sessions[calendarDate]:null;
+  const exercises=record?.exercises||[];
+  $('wide-day-date').textContent=shown?calendarDate+' 周'+days[dateAt(calendarDate).getUTCDay()]:month;
+  $('wide-day-exercises').replaceChildren(...exercises.map(exerciseRow));
+  $('wide-day-note').textContent=record?.note||'';
+  $('wide-day-note').hidden=!record?.note;
+  $('wide-day-empty').hidden=Boolean(exercises.length||record?.note);
+  $('wide-day-empty').textContent=shown?'当天暂无记录':'选择日期查看当天训练';
+  $('wide-day-edit').hidden=!shown||calendarDate>today;
+  $('wide-day-edit').textContent=record?'编辑训练':'记录训练';
+}
+$('wide-day-edit').onclick=()=>{
+  if($('save').disabled||!calendarDate||calendarDate>today||!choose(calendarDate))return;
+  openPage('log');
+};
+wideDayMedia.addEventListener('change',()=>renderCalendar());
 function openDay(iso) {
   $('calendar').querySelector('[data-selected]')?.removeAttribute('data-selected');
   $('calendar').querySelector('[data-date="' + iso + '"]').setAttribute('data-selected','');
   calendarDate = iso;
+  if(wideDayMedia.matches){renderWideDay();return;}
   $('day-title').textContent = '当天训练';
   $('day-date').textContent = iso + ' 周' + days[dateAt(iso).getUTCDay()];
   renderDaySummary();
@@ -1625,6 +1681,7 @@ function openPage(page, fromHistory = false) {
   $('coach-page').hidden = page !== 'coach';
   if (page === 'coach') renderCoach();
   $('checkin-page').hidden = page !== 'checkins';
+  renderWideDay();
   if (page !== 'checkins') revealDraftCancel(false);
   $('log-page').hidden = !logIsOpen;
   $('sync-status').hidden = !logIsOpen;
