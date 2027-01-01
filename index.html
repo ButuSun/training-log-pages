@@ -302,7 +302,7 @@ header small,.wheel-label,#home-count,#home-save-state,.entry-meta{font-variant-
 #app-login-dialog .form-actions button{flex:1;min-height:44px;border-radius:12px}
 #app-login-error:not(:empty){color:#9b3030;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
-<link rel="stylesheet" href="./coach.css">
+<link rel="stylesheet" href="./coach.css?rev=3">
 <div id="app-pull-status" hidden role="status" aria-live="polite"></div>
 <main>
 <header>
@@ -318,7 +318,7 @@ header small,.wheel-label,#home-count,#home-save-state,.entry-meta{font-variant-
 </div>
 </header>
 <div class="layout">
-<button id="coach-banner" aria-controls="coach-page"><span id="coach-banner-label">今日训练 · 读取中</span></button>
+<button id="coach-banner" aria-controls="coach-page"><b id="coach-day">今日建议</b><span id="coach-viewport"><span id="coach-banner-label">读取中</span></span></button>
 <section id="checkin-page" aria-labelledby="cal-title">
 <div class="line page-heading"><h2 id="cal-title">训练日历</h2><button type="button" id="calendar-plan">查看计划</button></div>
 <div class="calendar-toolbar"><div><strong id="month"></strong><p class="legend" id="count"></p></div>
@@ -385,7 +385,7 @@ header small,.wheel-label,#home-count,#home-save-state,.entry-meta{font-variant-
 </section>
 <section id="coach-page" aria-labelledby="coach-title" hidden>
 <header><div><small id="coach-date"></small><h2 id="coach-title">今日训练</h2></div></header>
-<p id="coach-summary"></p><div id="coach-items"></div><button id="coach-retry" hidden>重新读取</button>
+<img id="coach-cover" alt=""><dialog id="coach-image"></dialog><p id="coach-summary"></p><div id="coach-items"></div><button id="coach-retry" hidden>重新读取</button>
 <button id="coach-start" class="dark" hidden>开始今天训练</button>
 </section>
 </main>
@@ -449,7 +449,7 @@ header small,.wheel-label,#home-count,#home-save-state,.entry-meta{font-variant-
 <button type="submit" class="dark">使用这个动作</button>
 </form>
 </dialog>
-<script src="./coach.js?rev=2"></script>
+<script src="./coach.js?rev=3"></script>
 <script>
 const $ = id => document.getElementById(id);
 const plans = {
@@ -597,23 +597,81 @@ function scheduleWheelDraft() {
 }
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const wideDayMedia = matchMedia('(min-width:740px) and (max-width:1100px) and (min-aspect-ratio:4/5)');
+let wheelAudioContext=null,wheelTickBuffer=null,lastWheelTick=-1;
+function primeWheelAudio(){
+  try{
+    const Audio=window.AudioContext||window.webkitAudioContext;
+    if(!Audio)return;
+    if(!wheelAudioContext){
+      wheelAudioContext=new Audio();
+      const rate=wheelAudioContext.sampleRate;
+      wheelTickBuffer=wheelAudioContext.createBuffer(1,Math.ceil(rate*.022),rate);
+      const samples=wheelTickBuffer.getChannelData(0);
+      let prev=0,seed=125879;
+      for(let i=0;i<samples.length;i++){
+        const t=i/rate;
+        seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+        const noise=seed/2147483648-1;
+        const high=(noise-prev)*.33;prev=noise;
+        const attack=Math.min(1,t/.0008);
+        const envelope=attack*Math.exp(-t*260);
+        samples[i]=.14*envelope*(high+.32*Math.sin(2*Math.PI*1750*t)+.18*Math.sin(2*Math.PI*3250*t));
+      }
+    }
+    if(wheelAudioContext.state==='suspended')wheelAudioContext.resume().catch(()=>{});
+  }catch{}
+}
+function playWheelTicks(count) {
+  const ctx=wheelAudioContext;
+  if (!ctx || !wheelTickBuffer || ctx.state==='closed') return;
+  // A single scroll frame can cross several detents. Schedule each on the audio clock.
+  const gap=Math.min(.022,.09/count);
+  for(let i=0;i<count;i++){
+    lastWheelTick=Math.max(ctx.currentTime,lastWheelTick+gap);
+    const source=ctx.createBufferSource();
+    source.buffer=wheelTickBuffer;
+    source.connect(ctx.destination);
+    source.start(lastWheelTick);
+  }
+}
 function createWheel(id, values, format = String) {
   const wheel = $(id);
   const rowHeight = 40;
   let index = 0;
-  function select(next) {
+  let userScrolling=false,idleTimer=null;
+  function stopUserScroll(){
+    userScrolling=false;
+    if(idleTimer!==null)clearTimeout(idleTimer);
+    idleTimer=null;
+  }
+  function prolongUserScroll(){
+    if(idleTimer!==null)clearTimeout(idleTimer);
+    idleTimer=setTimeout(stopUserScroll,240);
+  }
+  function startUserScroll(){
+    primeWheelAudio();
+    userScrolling=true;
+    prolongUserScroll();
+  }
+  function select(next,audible=false) {
+    const bounded=Math.max(0, Math.min(values.length - 1, next));
+    const steps=Math.abs(bounded-index);
+    if(!steps && wheel.hasAttribute("aria-activedescendant")) return;
     wheel.children[index].setAttribute('aria-selected','false');
-    index = Math.max(0, Math.min(values.length - 1, next));
+    index=bounded;
     wheel.children[index].setAttribute('aria-selected','true');
     wheel.setAttribute('aria-activedescendant',wheel.children[index].id);
+    if(steps && audible) playWheelTicks(steps);
     if (draftsReady && movement) scheduleWheelDraft();
   }
   function align(smooth = false) {
+    stopUserScroll();
     wheel.scrollTo({top:index * rowHeight,behavior:smooth && !motionPreference.matches ? 'smooth' : 'instant'});
   }
   function set(value) {
     const next = values.indexOf(value);
     if (next < 0) return;
+    stopUserScroll();
     select(next);
     align();
   }
@@ -623,20 +681,31 @@ function createWheel(id, values, format = String) {
     item.setAttribute('role','option');
     item.setAttribute('aria-selected','false');
     item.onclick = () => {
-      select(position);
+      primeWheelAudio();
+      stopUserScroll();
+      select(position,true);
       align(true);
     };
     return item;
   });
   wheel.append(...options);
+  wheel.addEventListener('pointerdown',startUserScroll,{passive:true});
+  wheel.addEventListener('touchmove',startUserScroll,{passive:true});
+  wheel.addEventListener('touchstart',startUserScroll,{passive:true});
+  wheel.addEventListener('wheel',startUserScroll,{passive:true});
   wheel.addEventListener('scroll', () => {
-    if (wheel.clientHeight) select(Math.round(wheel.scrollTop / rowHeight));
+    if (wheel.clientHeight){
+      select(Math.round(wheel.scrollTop / rowHeight),userScrolling);
+      if(userScrolling)prolongUserScroll();
+    }
   },{passive:true});
   wheel.addEventListener('keydown',event => {
     const step = {ArrowUp:-1,ArrowDown:1,PageUp:-5,PageDown:5}[event.key];
     if (step === undefined && !['Home','End'].includes(event.key)) return;
     event.preventDefault();
-    select({Home:0,End:values.length - 1}[event.key] ?? index + step);
+    primeWheelAudio();
+    stopUserScroll();
+    select({Home:0,End:values.length - 1}[event.key] ?? index + step,true);
     align();
   });
   return {set, align, value:() => values[index]};
@@ -652,6 +721,8 @@ function setWeight(weight) {
   weightWheel.set(weights[index]);
 }
 function setMovement(name) {
+  const expanding=name && !movement && entrySheet.open;
+  const startTop=expanding ? entrySheet.getBoundingClientRect().top : 0;
   movement = name;
   $('pick-movement').hidden = Boolean(name);
   $('exercise-form').hidden = !name;
@@ -662,45 +733,52 @@ function setMovement(name) {
   renderHomeState();
   $('movement').textContent = name || '选择动作';
   $('add-entry').disabled = !name;
+  if (expanding) {
+    entrySheet.scrollTop=0;
+    slideIn(entrySheet,startTop);
+  }
 }
 const entrySheet = $('entry-sheet');
 const compose = $('compose');
 let closingEntry = false;
-function openComposer(origin) {
-  if (entrySheet.open) return;
-  const start = origin || compose.getBoundingClientRect();
-  entrySheet.showModal();
-  entrySheet.scrollTop = 0;
-  wheels.forEach(wheel => wheel.align());
-  if (!motionPreference.matches && start.width) {
-    const end = entrySheet.getBoundingClientRect();
-    const dx = start.left + start.width / 2 - end.left - end.width / 2;
-    const dy = start.top + start.height / 2 - end.top - end.height / 2;
-    entrySheet.animate([
-      {transform:'translate('+dx+'px,'+dy+'px) scale(.62,.24)',opacity:.35},
-      {transform:'none',opacity:1}
-    ],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'});
-  }
+function slideIn(element, distance) {
+  if (motionPreference.matches || !element.animate) return;
+  element.getAnimations().filter(a=>a.id==='lift').forEach(a=>a.cancel());
+  element.animate([{transform:'translate3d(0,'+distance+'px,0)',opacity:.85},
+    {transform:'translate3d(0,0,0)',opacity:1}],
+    {id:'lift',duration:310,easing:'cubic-bezier(.2,.8,.2,1)'});
 }
-function foldComposer(offset = 0) {
+function openComposer() {
+  if (entrySheet.open || $('log-page').hidden) return;
+  entrySheet.showModal();
+  entrySheet.scrollTop=0;
+  wheels.forEach(wheel=>wheel.align());
+  slideIn(entrySheet, movement ? 90 : entrySheet.offsetHeight);
+}
+function foldComposer(offset=0) {
   if (closingEntry || !entrySheet.open) return;
-  closingEntry = true;
-  const finish = () => {
+  closingEntry=true;
+  const finish=()=>{
     entrySheet.close();
-    entrySheet.style.transform = '';
-    closingEntry = false;
+    entrySheet.style.transform='';
+    closingEntry=false;
     compose.focus({preventScroll:true});
   };
-  if (motionPreference.matches) return finish();
-  entrySheet.animate([
-    {transform:'translateY('+offset+'px)'},
-    {transform:'translateY('+Math.max(offset+36,66)+'px) scale(.94)',opacity:0}
-  ],{duration:170,easing:'ease-in',fill:'backwards'}).finished.then(finish,finish);
+  if (motionPreference.matches || !entrySheet.animate) return finish();
+  entrySheet.getAnimations().filter(a=>a.id==='lift').forEach(a=>a.cancel());
+  entrySheet.animate([{transform:'translateY('+offset+'px)'},
+    {transform:'translateY('+Math.max(offset+60,entrySheet.offsetHeight)+'px)',opacity:.6}],
+    {duration:230,easing:'cubic-bezier(.4,0,.85,.4)',fill:'backwards'})
+    .finished.then(finish,finish);
 }
-compose.onclick = () => {
-  if ($('log-page').hidden) openPage('log');
-  else openComposer();
+compose.onclick=()=>{
+  if (!$('log-page').hidden) return openComposer();
+  if (selected!==today && !choose(today)) return;
+  openPage('log');
+  slideIn($('log-page'),54);
 };
+
+
 $('fold-entry').onclick = () => foldComposer();
 entrySheet.addEventListener('cancel',event => {
   event.preventDefault();
@@ -758,7 +836,7 @@ function renderHomeState() {
   $('home-count').textContent = count ? count + ' 个动作 · ' + draft.reduce((n,item)=>n+Number(item.sets),0) + ' 组' : '';
   $('empty-log').hidden = Boolean(count);
   $('empty-log').textContent = selected === today ? '今天还没有动作记录' : '当天还没有动作记录';
-  $('entry-title').textContent = editing < 0 ? '记录动作' : '编辑记录';
+  $('entry-title').textContent = !movement ? '选择动作' : editing < 0 ? '记录动作' : '编辑记录';
   let state = '';
   if (hasChanges || movement) state = '未保存';
   else if (Object.hasOwn(localEdits,selected)) state = '本机已保存 · 待同步';
@@ -786,7 +864,7 @@ function fillEntry(index,append,trigger) {
     $('exercise-note').value = append ? '' : item.note || '';
     $('add-entry').textContent = append ? '记入当天' : '更新记录';
   }
-  openComposer(trigger.getBoundingClientRect());
+  openComposer();
 }
 function reorder(indices) {
   const reordered = indices.map(index => draft[index]);
@@ -1749,15 +1827,11 @@ document.addEventListener('visibilitychange',refreshToday);
 setInterval(refreshToday,30000);
 function openPage(page, fromHistory = false) {
   if (!fromHistory) {
-    if (page === 'exercise') {
-      history.pushState({...history.state,trainingPage:'exercise',exerciseName:activeExercise},'');
-    } else if (page === 'coach' && history.state?.trainingPage !== 'coach') {
-      history.pushState({...history.state,trainingPage:'coach'},'');
-    } else if (page === 'checkins' && history.state?.trainingPage === 'coach') {
-      history.back();
-      return;
-    } else {
-      history.replaceState({...history.state,trainingPage:page},'');
+    const current=history.state?.trainingPage || 'checkins';
+    if (page!==current) {
+      const state={...history.state,trainingPage:page,exerciseName:activeExercise};
+      if (page==='checkins') history.replaceState(state,'');
+      else history.pushState(state,'');
     }
   }
   $('coach-banner').hidden = page !== 'checkins';

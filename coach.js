@@ -32,6 +32,120 @@ async function fetchCoach() {
   renderCoach();
 }
 
+const coachImages={
+  gym:'./coach-gym.webp',
+  bar:'./coach-bar.webp',
+  walk:'./coach-walk.webp'
+};
+let bannerAnimation;
+function scrollHeadline() {
+  const label = $('coach-banner-label');
+  const viewport = label.parentElement;
+  bannerAnimation?.cancel();
+  label.replaceChildren(text('span',label.dataset.headline || '读取中'));
+  if (!viewport.clientWidth || label.scrollWidth <= viewport.clientWidth || motionPreference.matches) return;
+  const copy = label.firstChild.cloneNode(true);
+  copy.setAttribute('aria-hidden','true');
+  label.append(copy);
+  const distance = copy.offsetLeft - label.firstChild.offsetLeft;
+  bannerAnimation = label.animate([{transform:'translateX(0)'},{transform:'translateX(-'+distance+'px)'}],
+    {duration:distance/35*1000,delay:1500,iterations:Infinity,easing:'linear'});
+}
+const banner = document.getElementById('coach-banner');
+document.addEventListener('DOMContentLoaded',()=>{
+  new ResizeObserver(scrollHeadline).observe(banner);
+  motionPreference.addEventListener('change',scrollHeadline);
+});
+banner.addEventListener('pointerdown',event=>{
+  banner.setPointerCapture(event.pointerId);
+  bannerAnimation?.pause();
+});
+banner.addEventListener('lostpointercapture',()=>bannerAnimation?.play());
+
+function renderReport(plan,day,title,fallback) {
+  const date = plan?.date || today;
+  const headline = plan?.headline || plan?.summary?.split(/[。！？\n]/)[0] || (plan ? title : fallback);
+  $('coach-day').textContent=day;
+  const label=$('coach-banner-label');
+  if (label.dataset.headline!==headline) {
+    label.dataset.headline=headline;
+    scrollHeadline();
+  }
+  $('coach-date').textContent=day+' · '+date;
+  $('coach-title').textContent=title;
+  $('coach-summary').textContent=plan?.summary || fallback;
+  const box=$('coach-items');
+  box.replaceChildren();
+  const recovery=plan?.status==='recovery';
+  const cover=$('coach-cover');
+  const theme=recovery?'walk':plan?.type==='B'?'bar':'gym';
+  cover.src=coachImages[theme];
+  cover.alt=recovery?'户外步行':theme==='bar'?'杠铃训练':'力量训练区';
+  const records=Object.values(sessions).filter(r=>r?.date<=today && r.date<=date && r.exercises?.length)
+    .sort((a,b)=>b.date.localeCompare(a.date));
+  const count=days=>records.filter(r=>dateAt(date)-dateAt(r.date)<days*86400000).length;
+  box.append(text('h3','最近的训练'));
+  if (records.length) {
+    const last=records[0];
+    const names=[...new Set(last.exercises.map(e=>e.name))];
+    box.append(text('p','近 7 天练了 '+count(7)+' 天，近 30 天练了 '+count(30)+' 天。最近一次是 '+last.date.slice(5)+'，练了'+names.join('、')+'。'));
+  } else box.append(text('p','还没有可对照的力量训练记录。'));
+  const items=plan?.items || [];
+  if (items.length) {
+    const total=items.reduce((sum,item)=>sum+Number(item.sets),0);
+    box.append(text('h3',(plan.type ? plan.type+' 组训练' : '动作安排')+' · '+items.length+' 个动作'+(total?' / '+total+' 组':'')));
+  }
+  for (const item of items) {
+    const row=text('article','');
+    const group=Object.keys(plans).find(key=>plans[key].some(e=>e[0]===item.name));
+    if (group && plans[group].length>1) {
+      const index=plans[group].findIndex(e=>e[0]===item.name);
+      const icon=text('button','');
+      icon.className='illustration'+(group==='C'?' illustration-c':'');
+      icon.style.backgroundPosition=(index*100/(plans[group].length-1))+'% '+(group==='C'?50:group==='A'?0:100)+'%';
+      icon.setAttribute('aria-label','放大'+item.name+'示意图');
+      icon.onclick=()=>{
+        const preview=icon.cloneNode(false);
+        preview.onclick=()=>$('coach-image').close();
+        preview.setAttribute('aria-label','关闭示意图');
+        $('coach-image').replaceChildren(text('h3',item.name),preview);
+        $('coach-image').showModal();
+      };
+      row.append(icon);
+    }
+    row.append(text('h4',item.name),text('strong',(item.suggestedWeight==null?'重量现场确认':weightLabel(item.suggestedWeight))+' × '+item.reps+' 次 × '+item.sets+' 组'));
+    const past=exerciseRecords(item.name).filter(r=>r.date<date);
+    const last=past.at(-1);
+    if (last) {
+      const detail=last.items.map(e=>exerciseWeightLabel(e.weight)+' × '+e.reps+' 次 × '+e.sets+' 组').join('、');
+      row.append(text('p','上次（'+last.date.slice(5)+'）'+detail));
+      const peaks=past.filter(r=>r.loadedPeak!=null).slice(-5);
+      if (peaks.length>=2) {
+        const delta=Number((peaks.at(-1).loadedPeak-peaks.at(-2).loadedPeak).toFixed(2));
+        const change=delta===0?'持平':(delta>0?'增加了 ':'减少了 ')+Math.abs(delta)+' kg';
+        row.append(text('p','最近两次有负重的记录中，最高重量'+change+'。'));
+        const trend=text('div','近 '+peaks.length+' 次最高负重（kg）');
+        trend.className='coach-trend';
+        const peak=Math.max(...peaks.map(r=>r.loadedPeak));
+        for (const r of peaks) {
+          const bar=text('span',r.date.slice(5)+'　'+r.loadedPeak);
+          bar.style.setProperty('--load',r.loadedPeak/peak*100+'%');
+          trend.append(bar);
+        }
+        row.append(trend);
+      }
+    } else row.append(text('p','暂无同动作历史可对照。'));
+    if(item.technicalNote)row.append(text('p',item.technicalNote));
+    if(item.restSeconds>0)row.append(text('p','组间休息 '+item.restSeconds+' 秒'));
+    box.append(row);
+  }
+  if (recovery) box.append(text('h3','恢复安排'),text('p','今天按上面的恢复建议安排。下次训练前，回看最近一次的动作备注和完成组数，再确认计划。'));
+  if (plan?.status==='training' && items.length) {
+    box.append(text('h3','训练时怎么调整'),text('p','时间有限可以只记录完成的动作。临时调整重量或次数时，按实际完成情况填写，在备注里留下一句原因，方便下次对照。'));
+  }
+}
+
+
 function renderCoach() {
   const current = currentCoach();
   const tomorrow = new Date(dateAt(today).getTime() + 86400000).toISOString().slice(0,10);
@@ -41,16 +155,7 @@ function renderCoach() {
   const title = p?.headline || (ready ? p.type+' 组训练' : p?.status === 'recovery' ? '按原安排恢复' : '训练建议');
   const day = preview ? '明日建议' : '今日建议';
   const fallback = coachLoadError ? '暂时无法读取，点开重试' : '等待发布';
-  $('coach-banner-label').textContent = day+'　·　'+(p ? p.headline || p.summary.split(/[。！？\\n]/)[0] || title : fallback);
-  $('coach-date').textContent = day+' · '+(p?.date || today);
-  $('coach-title').textContent = title;
-  $('coach-summary').textContent = p?.summary || fallback;
-  $('coach-items').replaceChildren();
-  for (const item of p?.items || []) {
-    const row = text('article','');
-    row.append(text('h3',item.name),text('strong',(item.suggestedWeight == null ? '重量现场确认' : weightLabel(item.suggestedWeight))+' × '+item.reps+' 次 × '+item.sets+' 组'),text('p',item.technicalNote));
-    $('coach-items').append(row);
-  }
+  renderReport(p,day,title,fallback);
   $('coach-start').hidden = !ready || p.date !== today;
   $('coach-retry').hidden = !coachLoadError;
   $('coach-start').textContent = editorDrafts[today]?.coach || sessions[today]?.planId ? '继续记录今天训练' : '开始今天训练';
@@ -77,7 +182,7 @@ function renderCoachEditor() {
       if (movement && !confirm('替换正在填写的动作？')) return;
       resetForm();
       applyPlan([item.name,'',item.suggestedWeight,item.reps,item.sets]);
-      openComposer(el.getBoundingClientRect());
+      openComposer();
     });
     box.append(el);
   }
