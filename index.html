@@ -457,6 +457,7 @@ const legacyQueueKey = 'strength-log-github-pending';
 const workerApi = 'https://butusun-training-api.sunburgerbo.workers.dev';
 const workerPasswordKey = 'strength-log-cloud-password-session';
 const persistentPasswordKey = 'strength-log-cloud-password';
+const appLoginConfirmedKey = 'strength-log-app-login-confirmed-v1';
 const appVersionQuery=new URLSearchParams(location.search).get('appVersion')||'';
 const appVersion=/^\d+\.\d+\.\d+$/.test(appVersionQuery)?appVersionQuery:'';
 let cloudPassword = '';
@@ -465,6 +466,12 @@ try {
   if (cloudPassword) localStorage.setItem(persistentPasswordKey,cloudPassword);
 } catch {
   try { cloudPassword = sessionStorage.getItem(workerPasswordKey) || ''; } catch {}
+}
+// Older app installs may have an unverified cached password. Ask once without deleting training data.
+if(appVersion){
+  let confirmed=false;
+  try { confirmed=localStorage.getItem(appLoginConfirmedKey)==='1'; } catch {}
+  if(!confirmed) cloudPassword='';
 }
 const draftKey = 'strength-log-editor-drafts-v1';
 let editorDrafts = {};
@@ -1540,7 +1547,7 @@ function mergeCloudRecords(data) {
   else renderCalendar();
 }
 async function syncPendingEdits(){
-  if(!cloudPassword || !navigator.onLine)return false;
+  if(!cloudPassword || (!appVersion && !navigator.onLine))return false;
   // 等正在执行的同步完成，避免点击保存时被自动刷新跳过。
   if(cloudSyncPromise) {
     const previous = await cloudSyncPromise;
@@ -1577,6 +1584,12 @@ async function syncPendingEdits(){
       return true;
     }catch(e){
       setCloudStatus('failed','同步失败，本机记录已保留：'+e.message);
+      if(appVersion && e.status===401){
+        // A server authentication rejection requires the original password again.
+        cloudPassword='';
+        try { localStorage.removeItem(appLoginConfirmedKey); } catch {}
+        showAppLogin();
+      }
       return false;
     }finally{cloudBusy=false}
   })();
@@ -1601,9 +1614,10 @@ async function connectCloud(suppliedPassword){
       $('status').textContent='浏览器禁止保存登录信息，关闭后可能需要重新登录。';
     }
     mergeCloudRecords(remote);
+    if(appVersion){try { localStorage.setItem(appLoginConfirmedKey,'1'); } catch {}}
     $('cloud-connect').textContent='重新验证云端';
     await syncPendingEdits();
-    return true;
+    return !!cloudPassword;
   }catch(e){
     cloudPassword=previousPassword;
     setCloudStatus('failed','云端连接失败：'+e.message);
@@ -1649,7 +1663,7 @@ $('cloud-status').onclick = () => syncDialog.showModal();
 $('close-sync').onclick = () => syncDialog.close();
 $('cloud-connect').onclick=connectCloud;
 $('cloud-sync').onclick=() => {
-  if (!navigator.onLine) setCloudStatus('pending','当前网络已断开，联网后会自动重试。');
+  if (!appVersion && !navigator.onLine) setCloudStatus('pending','当前网络已断开，联网后会自动重试。');
   else void syncPendingEdits();
 };
 let refreshing = false;
@@ -1907,7 +1921,7 @@ if (cloudPassword) {
 if(appVersion){
   $('app-version-label').textContent='App v'+appVersion;
   $('app-version-label').hidden=false;
-  if(appVersion==='0.1.5'&&!cloudPassword&&navigator.onLine)showAppLogin();
+  if(!cloudPassword)showAppLogin();
 }
 refreshPublicRecords();
 </script>
