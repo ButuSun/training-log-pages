@@ -459,32 +459,12 @@ const workerPasswordKey = 'strength-log-cloud-password-session';
 const persistentPasswordKey = 'strength-log-cloud-password';
 const appVersionQuery=new URLSearchParams(location.search).get('appVersion')||'';
 const appVersion=/^\d+\.\d+\.\d+$/.test(appVersionQuery)?appVersionQuery:'';
-const deviceApp=appVersion==='0.1.6';
-const devicePendingKey='strength-log-device-enrollment-v1';
-let pendingDevice=null;let enrollmentPromise=null;
 let cloudPassword = '';
 try {
   cloudPassword = localStorage.getItem(persistentPasswordKey) || sessionStorage.getItem(workerPasswordKey) || '';
   if (cloudPassword) localStorage.setItem(persistentPasswordKey,cloudPassword);
 } catch {
   try { cloudPassword = sessionStorage.getItem(workerPasswordKey) || ''; } catch {}
-}
-if(deviceApp){
-  // Fragment is never part of the HTTP document request. Keep a retryable local draft,
-  // then remove the fragment before continuing with regular application navigation.
-  const fragment=new URLSearchParams(location.hash.slice(1));
-  const code=fragment.get('enroll')||'';
-  try{
-    const saved=JSON.parse(localStorage.getItem(devicePendingKey)||'null');
-    if(saved&&/^[0-9a-f]{64}$/.test(saved.code)&&/^tl_device_[0-9a-f]{64}$/.test(saved.token))pendingDevice=saved;
-    if(!/^tl_device_[0-9a-f]{64}$/.test(cloudPassword)&&/^[0-9a-f]{64}$/.test(code)&&!/^0+$/.test(code)&&(!pendingDevice||pendingDevice.code!==code)){
-      const token='tl_device_'+Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
-      const candidate={code,token};
-      localStorage.setItem(devicePendingKey,JSON.stringify(candidate));
-      pendingDevice=candidate;
-    }
-  }catch{/* never consume the grant unless the client token can be retained */}
-  if(fragment.has('enroll')) history.replaceState(history.state,'',location.pathname+location.search);
 }
 const draftKey = 'strength-log-editor-drafts-v1';
 let editorDrafts = {};
@@ -1604,37 +1584,7 @@ async function syncPendingEdits(){
   try{return await operation}
   finally{if(cloudSyncPromise===operation)cloudSyncPromise=null}
 }
-async function ensureDeviceEnrollment(){
-  if(!deviceApp)return false;
-  if(!pendingDevice)return /^tl_device_[0-9a-f]{64}$/.test(cloudPassword)||Boolean(cloudPassword);
-  if(!navigator.onLine)return false;
-  if(enrollmentPromise)return await enrollmentPromise;
-  const operation=(async()=>{
-    const candidate=pendingDevice;
-    if(!candidate)return false;
-    try{
-      // Persist the candidate before spending the one-time grant; retries stay idempotent.
-      localStorage.setItem(devicePendingKey,JSON.stringify(candidate));
-      const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(candidate.token))),x=>x.toString(16).padStart(2,'0')).join('');
-      const response=await fetch(workerApi+'/api/enroll',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:candidate.code,tokenHash:hash}),cache:'no-store',signal:AbortSignal.timeout(20000)});
-      const payload=await response.json().catch(()=>({}));
-      if(!response.ok||payload.ok!==true)throw new Error('设备授权未完成（'+response.status+'）');
-      localStorage.setItem(persistentPasswordKey,candidate.token);
-      cloudPassword=candidate.token;
-      pendingDevice=null;
-      try{localStorage.removeItem(devicePendingKey);sessionStorage.setItem(workerPasswordKey,candidate.token);}catch{}
-      setCloudStatus('pending','设备已授权，正在同步。');
-      return true;
-    }catch(e){setCloudStatus('failed','设备授权暂未完成，本机训练记录保留，联网后自动重试。');return false;}
-  })();
-  enrollmentPromise=operation;
-  try{return await operation;}finally{if(enrollmentPromise===operation)enrollmentPromise=null;}
-}
 async function connectCloud(suppliedPassword){
-  if(deviceApp&&typeof suppliedPassword!=='string'){
-    if(await ensureDeviceEnrollment())return await syncPendingEdits();
-    setCloudStatus('pending','等待设备自动授权，本机训练已保留。');return false;
-  }
   if(cloudBusy)return false;
   if(appVersion&&typeof suppliedPassword!=='string'){showAppLogin();return false;}
   const password=typeof suppliedPassword==='string'?suppliedPassword:prompt('请输入云端密码，验证后会在此浏览器保持登录');
@@ -1705,10 +1655,8 @@ $('cloud-sync').onclick=() => {
 let refreshing = false;
 let lastRefresh = 0;
 async function refreshPublicRecords() {
-  if(document.hidden||refreshing)return;
-  if(deviceApp&&pendingDevice)await ensureDeviceEnrollment();
+  if(document.hidden||refreshing||Date.now()-lastRefresh<10000)return;
   if(cloudPassword){void syncPendingEdits();return}
-  if(Date.now()-lastRefresh<10000)return;
   refreshing = true;
   lastRefresh = Date.now();
   try {
@@ -1741,7 +1689,7 @@ async function refreshPublicRecords() {
     sessions = merged;
     if (selectedChanged && !editorDirty() && !$('save').disabled) loadEditorDate(selected);
     else renderCalendar();
-    if (!cloudPassword) setCloudStatus(deviceApp?'pending':'disconnected',deviceApp?'设备自动授权待完成，本机记录保留。':'连接云端后，可同步保存的训练记录。');
+    if (!cloudPassword) setCloudStatus('disconnected','连接云端后，可同步保存的训练记录。');
   } catch {
     if (!cloudPassword) setCloudStatus('failed','暂时无法读取公开训练记录，稍后会自动重试。');
   } finally {
@@ -1959,6 +1907,7 @@ if (cloudPassword) {
 if(appVersion){
   $('app-version-label').textContent='App v'+appVersion;
   $('app-version-label').hidden=false;
+  if(appVersion==='0.1.5'&&!cloudPassword&&navigator.onLine)showAppLogin();
 }
 refreshPublicRecords();
 </script>
